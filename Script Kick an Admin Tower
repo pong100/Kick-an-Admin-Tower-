@@ -1,0 +1,273 @@
+local Players = game:GetService("Players")
+local MarketplaceService = game:GetService("MarketplaceService")
+local UIS = game:GetService("UserInputService")
+
+local player = Players.LocalPlayer
+local PlayerGui = player:WaitForChild("PlayerGui")
+
+if PlayerGui:FindFirstChild("MiniMarketGUI") then
+	PlayerGui.MiniMarketGUI:Destroy()
+end
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "MiniMarketGUI"
+gui.ResetOnSpawn = false
+gui.Parent = PlayerGui
+
+local openBtn = Instance.new("TextButton")
+openBtn.Size = UDim2.new(0,45,0,45)
+openBtn.Position = UDim2.new(0,15,0.72,0)
+openBtn.BackgroundColor3 = Color3.fromRGB(20,20,30)
+openBtn.Text = "≡"
+openBtn.TextColor3 = Color3.new(1,1,1)
+openBtn.Font = Enum.Font.GothamBold
+openBtn.TextSize = 20
+openBtn.Parent = gui
+openBtn.Active = true
+openBtn.Draggable = false
+Instance.new("UICorner",openBtn).CornerRadius = UDim.new(1,0)
+
+local main = Instance.new("Frame")
+main.Size = UDim2.new(0,260,0,300)
+main.Position = UDim2.new(0.5,-130,0.5,-150)
+main.BackgroundColor3 = Color3.fromRGB(18,18,25)
+main.BorderSizePixel = 0
+main.Parent = gui
+Instance.new("UICorner",main).CornerRadius = UDim.new(0,10)
+
+local stroke = Instance.new("UIStroke")
+stroke.Color = Color3.fromRGB(70,70,120)
+stroke.Parent = main
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1,0,0,25)
+title.BackgroundTransparency = 1
+title.Text = "Kick an Admin Tower"
+title.Font = Enum.Font.GothamBold
+title.TextSize = 16
+title.TextColor3 = Color3.fromRGB(255,255,255)
+title.Parent = main
+
+local credit = Instance.new("TextLabel")
+credit.Size = UDim2.new(1,0,0,15)
+credit.Position = UDim2.new(0,0,0,18)
+credit.BackgroundTransparency = 1
+credit.Text = "by Noobscript"
+credit.Font = Enum.Font.Gotham
+credit.TextSize = 10
+credit.TextColor3 = Color3.fromRGB(170,170,200)
+credit.Parent = main
+
+local miniBtn = Instance.new("TextButton")
+miniBtn.Size = UDim2.new(0,25,0,25)
+miniBtn.Position = UDim2.new(1,-30,0,3)
+miniBtn.BackgroundColor3 = Color3.fromRGB(40,40,60)
+miniBtn.Text = "-"
+miniBtn.TextColor3 = Color3.new(1,1,1)
+miniBtn.Font = Enum.Font.GothamBold
+miniBtn.TextSize = 16
+miniBtn.Parent = main
+Instance.new("UICorner",miniBtn).CornerRadius = UDim.new(1,0)
+
+local scroll = Instance.new("ScrollingFrame")
+scroll.Size = UDim2.new(1,-10,1,-50)
+scroll.Position = UDim2.new(0,5,0,45)
+scroll.CanvasSize = UDim2.new(0,0,0,0)
+scroll.ScrollBarThickness = 4
+scroll.BackgroundTransparency = 1
+scroll.BorderSizePixel = 0
+scroll.Parent = main
+
+local layout = Instance.new("UIListLayout")
+layout.Padding = UDim.new(0,5)
+layout.Parent = scroll
+
+layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+	scroll.CanvasSize = UDim2.new(0,0,0,layout.AbsoluteContentSize.Y + 10)
+end)
+
+local dragging = false
+local dragInput
+local dragStart
+local startPos
+
+title.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 then
+
+		dragging = true
+		dragStart = input.Position
+		startPos = main.Position
+
+		input.Changed:Connect(function()
+			if input.UserInputState == Enum.UserInputState.End then
+				dragging = false
+			end
+		end)
+	end
+end)
+
+UIS.InputChanged:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseMovement then
+		dragInput = input
+	end
+end)
+
+UIS.InputChanged:Connect(function(input)
+
+	if input == dragInput and dragging then
+
+		local delta = input.Position - dragStart
+
+		main.Position = UDim2.new(
+			startPos.X.Scale,
+			startPos.X.Offset + delta.X,
+			startPos.Y.Scale,
+			startPos.Y.Offset + delta.Y
+		)
+	end
+end)
+
+local btnDragging = false
+local btnDragStart
+local btnStartPos
+
+openBtn.InputBegan:Connect(function(input)
+
+	if input.UserInputType == Enum.UserInputType.MouseButton1
+	or input.UserInputType == Enum.UserInputType.Touch then
+
+		btnDragging = true
+		btnDragStart = input.Position
+		btnStartPos = openBtn.Position
+
+		input.Changed:Connect(function()
+			if input.UserInputState == Enum.UserInputState.End then
+				btnDragging = false
+			end
+		end)
+	end
+end)
+
+UIS.InputChanged:Connect(function(input)
+
+	if btnDragging and
+		(input.UserInputType == Enum.UserInputType.MouseMovement
+		or input.UserInputType == Enum.UserInputType.Touch) then
+
+		local delta = input.Position - btnDragStart
+
+		openBtn.Position = UDim2.new(
+			btnStartPos.X.Scale,
+			btnStartPos.X.Offset + delta.X,
+			btnStartPos.Y.Scale,
+			btnStartPos.Y.Offset + delta.Y
+		)
+	end
+end)
+
+local minimized = false
+
+miniBtn.MouseButton1Click:Connect(function()
+
+	minimized = not minimized
+
+	if minimized then
+		scroll.Visible = false
+		main.Size = UDim2.new(0,260,0,45)
+		miniBtn.Text = "+"
+	else
+		scroll.Visible = true
+		main.Size = UDim2.new(0,260,0,300)
+		miniBtn.Text = "-"
+	end
+end)
+
+openBtn.MouseButton1Click:Connect(function()
+	main.Visible = not main.Visible
+end)
+
+local function runTest(id)
+
+	local function testSignal(signalType,id)
+
+		pcall(function()
+
+			if signalType == "Gamepass" then
+				MarketplaceService:SignalPromptGamePassPurchaseFinished(player,id,true)
+
+			elseif signalType == "Product" then
+				MarketplaceService:SignalPromptProductPurchaseFinished(player.UserId,id,true)
+
+			elseif signalType == "Purchase" then
+				MarketplaceService:SignalPromptPurchaseFinished(player.UserId,id,true)
+
+			elseif signalType == "Bulk" then
+				MarketplaceService:SignalPromptBulkPurchaseFinished(player.UserId,id,true)
+
+			end
+		end)
+	end
+
+	task.spawn(function()
+		testSignal("Gamepass",id)
+	end)
+
+	task.spawn(function()
+		testSignal("Product",id)
+	end)
+
+	task.spawn(function()
+		testSignal("Purchase",id)
+	end)
+
+	task.spawn(function()
+		testSignal("Bulk",id)
+	end)
+end
+
+local function createButton(name,id)
+
+	local btn = Instance.new("TextButton")
+	btn.Size = UDim2.new(1,-5,0,35)
+	btn.BackgroundColor3 = Color3.fromRGB(28,28,40)
+	btn.Text = name
+	btn.Font = Enum.Font.GothamBold
+	btn.TextSize = 13
+	btn.TextColor3 = Color3.fromRGB(255,255,255)
+	btn.Parent = scroll
+
+	Instance.new("UICorner",btn).CornerRadius = UDim.new(0,8)
+
+	btn.MouseEnter:Connect(function()
+		btn.BackgroundColor3 = Color3.fromRGB(40,40,60)
+	end)
+
+	btn.MouseLeave:Connect(function()
+		btn.BackgroundColor3 = Color3.fromRGB(28,28,40)
+	end)
+
+	btn.MouseButton1Click:Connect(function()
+
+		btn.Text = "Running..."
+		btn.BackgroundColor3 = Color3.fromRGB(50,80,50)
+
+		task.spawn(function()
+
+			runTest(id)
+
+			task.wait(1)
+
+			btn.Text = name
+			btn.BackgroundColor3 = Color3.fromRGB(28,28,40)
+
+		end)
+	end)
+end
+
+createButton("Kill All",3596043159)
+createButton("Jumpscare All",3596042677)
+createButton("Fling All",3596041540)
+createButton("Fire All",3596041431)
+createButton("Ice All",3596043941)
+createButton("Slow All",3596043583)
+createButton("Kick All",3596043018)
